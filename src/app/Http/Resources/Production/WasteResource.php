@@ -15,9 +15,12 @@ class WasteResource extends BaseResource
                 'outlet',
                 fn () => $this->outlet?->name
             ), 
+            // Jam UTC, bukan jam dinding outlet. Dipertahankan hanya untuk
+            // frontend lama; layar Waste Detail membentuk jamnya dari
+            // `recordedAt`. Jangan pakai untuk tampilan baru.
             'time' => optional($this->recorded_at)
                 ->format('H:i:s'),
-            'recordedAt' => $this->recorded_at,
+            'recordedAt' => $this->recorded_at?->toIso8601String(),
             'menuId' => $this->menu_id,
             'menuName' => $this->whenLoaded(
                 'menu',

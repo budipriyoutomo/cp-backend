@@ -51,9 +51,9 @@ class ClosingReportResource extends BaseResource
             'notes' => $this->notes,
             'entries' => ClosingReportEntryResource::collection($entries),
             'menuEntries' => $menuEntries,
-            'createdAt' => $this->created_at?->toDateTimeString(),
-            'updatedAt' => $this->updated_at?->toDateTimeString(),
-            'submittedAt' => $this->submitted_at?->toDateTimeString(),
+            'createdAt' => $this->created_at?->toIso8601String(),
+            'updatedAt' => $this->updated_at?->toIso8601String(),
+            'submittedAt' => $this->submitted_at?->toIso8601String(),
             'submittedBy' => $this->submitted_by,
             // Status kirim ke BI (pending/published/failed). null = belum ada
             // pesan: masih draft, atau disubmit sebelum fitur publish ada.

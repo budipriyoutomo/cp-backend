@@ -114,12 +114,18 @@ class BaseResource extends JsonResource
         return $output;
     }
 
+    /**
+     * Waktu dikirim ISO-8601 dengan offset ("2026-11-27T03:38:08+00:00").
+     * Server berjalan dalam UTC. `toDateTimeString()` tanpa offset ditampilkan
+     * frontend apa adanya, jadi Sales Draft yang dibuat 10:38 WIB tampil 03:38.
+     * Jam dinding dibentuk di frontend (`lib/date-time.ts`).
+     */
     protected function systemFields(): array
     {
         return [
-            'created_at' => $this->created_at?->toDateTimeString(),
-            'updated_at' => $this->updated_at?->toDateTimeString(),
-            'deleted_at' => $this->deleted_at?->toDateTimeString(),
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+            'deleted_at' => $this->deleted_at?->toIso8601String(),
 
             'created_by' => trim((string) $this->created_by),
             'updated_by' => trim((string) $this->updated_by),

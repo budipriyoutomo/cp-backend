@@ -43,8 +43,8 @@ class SalesClosingReportResource extends BaseResource
             'notes' => null,
             'entries' => $entries->values()->all(),
             'summary' => $summary,
-            'createdAt' => $this->created_at?->format('Y-m-d H:i:s'),
-            'updatedAt' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'createdAt' => $this->created_at?->toIso8601String(),
+            'updatedAt' => $this->updated_at?->toIso8601String(),
             'submittedAt' => null,
             'submittedBy' => null,
         ];

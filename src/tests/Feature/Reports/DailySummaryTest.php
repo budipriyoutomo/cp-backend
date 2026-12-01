@@ -72,11 +72,44 @@ class DailySummaryTest extends TestCase
 
         $data = $response->json('data');
         $this->assertEquals(15, $data['totalPOS']);
-        $this->assertEquals(12, $data['totalProduction']);
+        // Produksi = sold + waste (8+2 + 4+1). Dulu berisi sold saja (12).
+        $this->assertEquals(15, $data['totalProduction']);
         $this->assertEquals(3, $data['totalWaste']);
         $this->assertEquals(1, $data['totalAdjustment']);
         $this->assertEquals(1, $data['totalCompensation']);
         $this->assertEquals(1, $data['totalSelisih']);
+    }
+
+    /**
+     * Kartu "Total Production / Released" dulu berisi jumlah sold. TSDEMO
+     * 27/11: produksi 30 (22 sold + 8 waste), kartu menampilkan 22, sehingga
+     * Waste Ratio jadi 8/22 = 36,4% padahal Waste Management 8/30 = 26,67%.
+     *
+     * Sold + waste = produksi karena Get Data POS diblokir selama masih ada
+     * piring yang belum ditutup, jadi setiap piring hari itu sudah jadi salah
+     * satunya saat Sales Input dibuat.
+     */
+    public function test_total_production_counts_sold_and_waste_plates(): void
+    {
+        $outlet = $this->createOutlet();
+        $color  = $this->createPlateColor();
+
+        $header = SalesHeader::create([
+            'outlet_id' => $outlet->id,
+            'date'      => self::DATE,
+            'status'    => 'submitted',
+        ]);
+        $this->seedSalesItem($header, $color, [
+            'pos_sold' => 22, 'production_sold' => 22, 'production_waste' => 8,
+        ]);
+
+        $data = $this->getJson('/api/reports/daily-summary?outletId=' . $outlet->id . '&date=' . self::DATE)
+            ->assertOk()
+            ->json('data');
+
+        $this->assertEquals(30, $data['totalProduction']);
+        $this->assertEquals(8, $data['totalWaste']);
+        $this->assertEquals(30, $data['items'][0]['production']);
     }
 
     public function test_daily_summary_returns_zeros_when_no_sales(): void

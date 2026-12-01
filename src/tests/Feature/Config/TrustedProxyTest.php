@@ -104,7 +104,8 @@ class TrustedProxyTest extends TestCase
 
     public function test_docker_compose_sets_trusted_proxies_for_the_api_container(): void
     {
-        $compose = file_get_contents(base_path('../docker-compose.yml'));
+        // Git di Windows (core.autocrlf=true) checkout berkas ini dengan CRLF.
+        $compose = str_replace("\r\n", "\n", file_get_contents(base_path('../docker-compose.yml')));
 
         // Ambil blok service `api` saja: dari "  api:" sampai service berikutnya.
         $this->assertMatchesRegularExpression('/^  api:\n.*?^  [a-z-]+:\n/ms', $compose);

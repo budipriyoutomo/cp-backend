@@ -57,6 +57,13 @@ services:
       SESSION_DRIVER: redis
       QUEUE_CONNECTION: redis
       REDIS_HOST: redis
+      # REMOTE_ADDR di container ini selalu IP Traefik (jaringan Docker,
+      # subnet-nya dipilih Docker). Tanpa ini, $request->ip() = IP Traefik:
+      # semua outlet berbagi satu bucket throttle login dan audit IP tidak
+      # berguna. Aman dipercaya karena `api` tidak mem-publish port — hanya
+      # bisa dijangkau dari internal_net. Traefik sendiri membuang
+      # X-Forwarded-For kiriman klien dan menulis ulang dengan IP aslinya.
+      TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=internal_net"

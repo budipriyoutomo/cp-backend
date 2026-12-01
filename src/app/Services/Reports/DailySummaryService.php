@@ -38,6 +38,10 @@ class DailySummaryService
                 'posSold' => $item->pos_sold,
                 'productionSold' => $item->production_sold,
                 'productionWaste' => $item->production_waste,
+                // Semua piring hari itu sudah ditutup sold atau waste saat
+                // Sales Input dibuat (Get Data POS diblokir kalau belum),
+                // jadi jumlah keduanya = produksi hari itu.
+                'production' => (int) $item->production_sold + (int) $item->production_waste,
 
                 'adjustment' => $item->adjustment,
                 'compensation' => $item->compensation,
@@ -57,7 +61,9 @@ class DailySummaryService
             'date' => $date,
 
             'totalPOS' => $items->sum('posSold'),
-            'totalProduction' => $items->sum('productionSold'),
+            // Dulu `sum('productionSold')`: kartu "Total Production" berisi
+            // sold, dan Waste Ratio di Daily Summary dibagi angka yang salah.
+            'totalProduction' => $items->sum('production'),
             'totalWaste' => $items->sum('productionWaste'),
 
             'totalAdjustment' => $items->sum('adjustment'),

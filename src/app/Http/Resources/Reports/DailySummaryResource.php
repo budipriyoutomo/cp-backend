@@ -25,6 +25,7 @@ class DailySummaryResource extends BaseResource
         'posSold',
         'productionSold',
         'productionWaste',
+        'production',
 
         'adjustment',
         'compensation',
@@ -142,6 +143,11 @@ class DailySummaryResource extends BaseResource
                     'productionWaste' => $this->formatValue(
                         'productionWaste',
                         data_get($item, 'productionWaste')
+                    ),
+
+                    'production' => $this->formatValue(
+                        'production',
+                        data_get($item, 'production')
                     ),
 
                     'adjustment' => $this->formatValue(
